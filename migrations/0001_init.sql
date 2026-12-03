@@ -1,0 +1,37 @@
+CREATE TABLE IF NOT EXISTS settings (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  owner_name TEXT NOT NULL DEFAULT '',
+  address TEXT NOT NULL DEFAULT '',
+  phone TEXT NOT NULL DEFAULT ''
+);
+INSERT OR IGNORE INTO settings (id) VALUES (1);
+
+CREATE TABLE IF NOT EXISTS tenants (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  phone TEXT NOT NULL DEFAULT '',
+  flat TEXT NOT NULL DEFAULT '',
+  rent INTEGER NOT NULL DEFAULT 0,
+  service_charge INTEGER NOT NULL DEFAULT 0,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS invoices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tenant_id INTEGER NOT NULL REFERENCES tenants(id),
+  month TEXT NOT NULL,              -- YYYY-MM
+  rent INTEGER NOT NULL DEFAULT 0,
+  electricity INTEGER NOT NULL DEFAULT 0,
+  water INTEGER NOT NULL DEFAULT 0,
+  gas INTEGER NOT NULL DEFAULT 0,
+  service_charge INTEGER NOT NULL DEFAULT 0,
+  other INTEGER NOT NULL DEFAULT 0,
+  other_note TEXT NOT NULL DEFAULT '',
+  previous_due INTEGER NOT NULL DEFAULT 0,
+  paid INTEGER NOT NULL DEFAULT 0,
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (tenant_id, month)
+);
+CREATE INDEX IF NOT EXISTS idx_invoices_month ON invoices(month);

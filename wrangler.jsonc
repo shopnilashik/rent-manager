@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rent-invoice",
+  "account_id": "e6e59df146b03d64a2b8141ec6283de3",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-04-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rent-invoice-db",
+      "database_id": "176d9aff-fd96-4760-b2d6-d2832fecf5b5",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
