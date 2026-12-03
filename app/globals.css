@@ -180,7 +180,7 @@ nav .links a.active{background:rgba(255,255,255,.18);opacity:1;font-weight:700}
 .backup-opts .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px}
 .backup-opts small{font-weight:400;opacity:.75;font-size:12px}
 
-.invoice .elec{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:10px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.invoice .elec{border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin:10px 0;background:#f9fafb;font-size:.92em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .invoice .elec-t{font-weight:700;margin-bottom:6px}
 .invoice .elec-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}
 .invoice .elec-g div{display:flex;flex-direction:column;background:#f3f4f6;border-radius:4px;padding:4px 6px}
@@ -223,3 +223,6 @@ nav{padding-top:max(12px, env(safe-area-inset-top))}
 .hist-list li.k-payment b{color:#047857}
 .hist-list li.neg b{color:var(--red)}
 @media (max-width:640px){.hist-kpis h2{font-size:15px}nav .links a{font-size:11px}}
+
+.pay-sum{display:block;color:inherit;line-height:1.35}
+.pay-sum:hover{text-decoration:underline}

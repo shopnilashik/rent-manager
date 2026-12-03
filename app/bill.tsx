@@ -51,15 +51,8 @@ export default function Bill({ i, s, compact = false }: { i: Invoice; s: Setting
       </table>
       {metered && (
         <div className="elec">
-          <div className="elec-t">বিদ্যুৎ বিলের হিসাব</div>
-          <div className="elec-g">
-            <div><span>আগের রিডিং</span><b>{bnNum(i.meter_prev)}</b></div>
-            <div><span>বর্তমান রিডিং</span><b>{bnNum(i.meter_curr)}</b></div>
-            <div><span>ব্যবহৃত ইউনিট</span><b>{bnNum(units)}</b></div>
-            {i.unit_rate > 0 && <div><span>প্রতি ইউনিট</span><b>৳ {bnNum(i.unit_rate)}</b></div>}
-            <div className="sum"><span>বিদ্যুৎ বিল</span><b>{taka(i.electricity)}</b></div>
-          </div>
-          {i.unit_rate > 0 && <div className="elec-f">({bnNum(i.meter_curr)} − {bnNum(i.meter_prev)}) = {bnNum(units)} ইউনিট × ৳{bnNum(i.unit_rate)} = {taka(i.electricity)}</div>}
+          <b>বিদ্যুৎ বিলের হিসাব:</b> ({bnNum(i.meter_curr)} − {bnNum(i.meter_prev)}) = {bnNum(units)} ইউনিট
+          {i.unit_rate > 0 && <> × ৳{bnNum(i.unit_rate)} = <b>{taka(i.electricity)}</b></>}
         </div>
       )}
       <p className="words"><b>কথায়:</b> {inWords(total)} টাকা মাত্র</p>

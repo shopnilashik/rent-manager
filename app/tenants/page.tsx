@@ -17,6 +17,18 @@ export default async function Tenants({ searchParams }: { searchParams: Promise<
     `SELECT t.*, b.name AS building_name FROM tenants t LEFT JOIN buildings b ON b.id=t.building_id
      ORDER BY t.active DESC, t.building_id, t.flat, t.name`
   ).all<Tenant>();
+  // payment summary per tenant: last payment + current due (latest bill)
+  const { results: pay } = await db().prepare(
+    `SELECT t.id,
+       (SELECT amount FROM activity a WHERE a.tenant_id=t.id AND a.kind='payment' AND a.amount>0 ORDER BY a.created_at DESC, a.id DESC LIMIT 1) AS last_amt,
+       (SELECT created_at FROM activity a WHERE a.tenant_id=t.id AND a.kind='payment' AND a.amount>0 ORDER BY a.created_at DESC, a.id DESC LIMIT 1) AS last_at,
+       (SELECT detail FROM activity a WHERE a.tenant_id=t.id AND a.kind='payment' AND a.amount>0 ORDER BY a.created_at DESC, a.id DESC LIMIT 1) AS last_detail,
+       (SELECT COALESCE(SUM(paid),0) FROM invoices i WHERE i.tenant_id=t.id) AS paid_sum,
+       (SELECT rent+electricity+water+gas+service_charge+other+previous_due-paid FROM invoices i WHERE i.tenant_id=t.id ORDER BY month DESC LIMIT 1) AS due
+     FROM tenants t`
+  ).all<{ id: number; last_amt: number | null; last_at: string | null; last_detail: string | null; paid_sum: number; due: number | null }>();
+  const payOf = (id: number) => pay.find((p) => p.id === id);
+  const day = (s: string) => { const d = new Date(new Date(s.replace(" ", "T") + "Z").getTime() + 6 * 3600e3).toISOString(); return n(`${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`); };
   const results = b ? all.filter((x) => String(x.building_id) === b) : all;
   const tn = all.find((x) => String(x.id) === sp.edit);
   const defaultBuilding = tn?.building_id ?? (b ? Number(b) : buildings.length === 1 ? buildings[0].id : "");
@@ -41,7 +53,7 @@ export default async function Tenants({ searchParams }: { searchParams: Promise<
         {buildings.length === 0 && <p>{t("টিপস: দুই বা তার বেশি বাড়ি থাকলে আগে", "Tip: with two or more buildings, first")} <Link href="/settings">{t("সেটিংসে বিল্ডিং যোগ করুন", "add buildings in Settings")}</Link>.</p>}
         {results.length === 0 && <p>{t("এখনো কোনো ভাড়াটিয়া নেই।", "No tenants yet.")}</p>}
         {results.length > 0 && <table className="resp">
-          <thead><tr><th>{L.flat}</th><th>{L.name}</th><th>{L.phone}</th><th className="r">{L.rent}</th><th></th></tr></thead>
+          <thead><tr><th>{L.flat}</th><th>{L.name}</th><th>{L.phone}</th><th className="r">{L.rent}</th><th>{t("পরিশোধ", "Payments")}</th><th></th></tr></thead>
           <tbody>
             {results.map((x) => (
               <tr key={x.id} style={{ opacity: x.active ? 1 : 0.5 }}>
@@ -49,7 +61,21 @@ export default async function Tenants({ searchParams }: { searchParams: Promise<
                 <td data-label={L.name}>{x.name}{!b && x.building_name && buildings.length > 1 && <span className="tag">{x.building_name}</span>}</td>
                 <td data-label={L.phone}>{x.phone ? <a href={`tel:${x.phone}`}>{x.phone}</a> : "—"}</td>
                 <td data-label={L.rent} className="r">{money(x.rent)}{x.unit_rate > 0 && <div className="sm mut">⚡ ৳{n(x.unit_rate)}/{t("ইউনিট", "unit")}</div>}</td>
+                <td data-label={t("পরিশোধ", "Payments")}>
+                  {(() => {
+                    const p = payOf(x.id);
+                    if (!p || (p.last_amt == null && p.due == null)) return <span className="mut sm">—</span>;
+                    return (
+                      <Link href={`/history?tenant=${x.id}&kind=payment`} className="pay-sum">
+                        {p.last_amt != null && <div className="sm">💰 {money(p.last_amt)} <span className="mut">· {p.last_detail === "old" ? t("আগে", "earlier") : day(p.last_at!)}</span></div>}
+                        <div className="sm mut">{t("মোট", "Total")} {money(p.paid_sum)}</div>
+                        {p.due != null && <div className="sm" style={{ color: p.due > 0 ? "var(--red)" : "#047857" }}>{p.due > 0 ? `${t("বকেয়া", "Due")} ${money(p.due)}` : `✔ ${t("বকেয়া নেই", "No due")}`}</div>}
+                      </Link>
+                    );
+                  })()}
+                </td>
                 <td className="row act" style={{ justifyContent: "flex-end" }}>
+                  <Link className="act-btn" href={`/history?tenant=${x.id}`}>📜 {t("হিস্ট্রি", "History")}</Link>
                   <Link className="act-btn" href={`/invoices/new?tenant=${x.id}`}>➕ {t("বিল", "Bill")}</Link>
                   <Link className="act-btn" href={`/tenants?edit=${x.id}#form`}>✏️ {t("এডিট", "Edit")}</Link>
                   <form action={toggleTenant}><input type="hidden" name="id" value={x.id} />
