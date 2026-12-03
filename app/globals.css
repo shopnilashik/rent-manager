@@ -226,3 +226,11 @@ nav{padding-top:max(12px, env(safe-area-inset-top))}
 
 .pay-sum{display:block;color:inherit;line-height:1.35}
 .pay-sum:hover{text-decoration:underline}
+
+/* signatures sit at the bottom of the bill / page */
+.invoice{display:flex;flex-direction:column}
+.invoice .sign{margin-top:auto;padding-top:40px}
+.sheet .invoice{height:100%}
+.invoice.compact .sign{margin-top:auto;padding-top:18px}
+.sheet.p6 .invoice.compact .sign{margin-top:auto;padding-top:10px}
+@media print{.invoice:not(.compact){min-height:calc(297mm - 30mm)}}
